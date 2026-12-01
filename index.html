@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MonGui — Estudio de Acordes y Rasgueos | @ronits.ss</title>
+
+  <!-- Tailwind CSS y Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tipografías -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Titan+One&display=swap" rel="stylesheet" />
+
+  <!-- Hoja de estilos propia -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yellow-400 selection:text-black">
+
+  <!-- ENCABEZADO PRINCIPAL -->
+  <header class="border-b border-zinc-800 bg-[#0d0d10] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidad y Logo fijo -->
+      <div class="flex items-center gap-3.5">
+        <img
+          src="logo.png"
+          alt="MonGui"
+          onerror="this.style.display='none'"
+          class="w-12 h-12 object-cover border border-zinc-700 bg-zinc-900 rounded-[2px] shrink-0"
+        />
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-matcha text-2xl sm:text-3xl text-white uppercase leading-none">MONGUI</h1>
+            <span class="text-[10px] font-mono-code uppercase tracking-wider px-2 py-0.5 border border-zinc-700 text-zinc-400 bg-zinc-900 rounded-[2px]">
+              ESTUDIO DE ACORDES Y RASGUEOS
+            </span>
+          </div>
+          <a
+            href="https://instagram.com/ronits.ss"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-yellow-400 hover:text-yellow-300 mt-0.5"
+          >
+            <i data-lucide="instagram" class="w-4 h-4"></i>
+            <span>@ronits.ss</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Acciones de Bibliotecas y Respaldo -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          onclick="openChordsModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-700 rounded-[2px] transition"
+        >
+          <i data-lucide="book-marked" class="w-3.5 h-3.5 text-yellow-400"></i>
+          <span>Mis Acordes</span>
+          <span id="savedChordsBadge" class="ml-1 px-1.5 py-0.2 bg-zinc-800 text-yellow-400 font-mono-code text-[11px]">0</span>
+        </button>
+
+        <button
+          onclick="openSongsModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-700 rounded-[2px] transition"
+        >
+          <i data-lucide="folder-heart" class="w-3.5 h-3.5 text-yellow-400"></i>
+          <span>Mis Canciones</span>
+          <span id="savedSongsBadge" class="ml-1 px-1.5 py-0.2 bg-zinc-800 text-yellow-400 font-mono-code text-[11px]">0</span>
+        </button>
+
+        <button
+          onclick="exportBackupJSON()"
+          title="Descargar respaldo JSON"
+          class="p-2 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-[2px]"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+
+        <label
+          title="Importar respaldo JSON"
+          class="p-2 text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-[2px] cursor-pointer"
+        >
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL ORDENADO EN 2 COLUMNAS -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- COLUMNA IZQUIERDA (5 cols): 1. EDITOR DE DIAGRAMA -->
+    <section class="lg:col-span-5 bg-[#121215] border border-zinc-800 rounded-[3px] p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+        <h2 class="font-matcha text-lg text-white uppercase flex items-center gap-2">
+          <span class="text-yellow-400">1.</span> Editor de Diagrama
+        </h2>
+        <button
+          onclick="clearEditor()"
+          class="inline-flex items-center gap-1 text-xs font-semibold text-zinc-400 hover:text-red-400 px-2 py-1 border border-zinc-800 hover:border-zinc-700 rounded-[2px]"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Limpiar</span>
+        </button>
+      </div>
+
+      <!-- Selector de Instrumento -->
+      <div class="grid grid-cols-3 gap-1.5 bg-zinc-950 p-1 border border-zinc-800 rounded-[2px]">
+        <button id="inst-guitar" onclick="setInstrument('guitar')" class="inst-btn py-1.5 text-xs font-bold uppercase tracking-wider rounded-[2px] transition">
+          Guitarra
+        </button>
+        <button id="inst-ukulele" onclick="setInstrument('ukulele')" class="inst-btn py-1.5 text-xs font-bold uppercase tracking-wider rounded-[2px] transition">
+          Ukelele
+        </button>
+        <button id="inst-flute" onclick="setInstrument('flute')" class="inst-btn py-1.5 text-xs font-bold uppercase tracking-wider rounded-[2px] transition">
+          Flauta
+        </button>
+      </div>
+
+      <!-- Nombre del Acorde y Traste Inicial -->
+      <div class="grid grid-cols-12 gap-2.5">
+        <div class="col-span-7">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Nombre del Acorde / Nota</label>
+          <input
+            id="chordNameInput"
+            type="text"
+            value="F#m7"
+            maxlength="14"
+            placeholder="Ej. F, Am, G7, Do..."
+            oninput="renderEditorCanvas()"
+            class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 outline-none px-3 py-2 text-base font-bold text-white rounded-[2px]"
+          />
+        </div>
+        <div id="fretControlGroup" class="col-span-5">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Traste Inicial</label>
+          <div class="flex items-center bg-zinc-950 border border-zinc-700 rounded-[2px]">
+            <button onclick="changeStartFret(-1)" class="px-2.5 py-2 text-zinc-300 hover:text-yellow-400 font-bold">-</button>
+            <input
+              id="startFretInput"
+              type="number"
+              min="1"
+              max="20"
+              value="1"
+              onchange="setStartFret(this.value)"
+              class="w-full bg-transparent text-center font-mono-code font-bold text-white outline-none text-sm"
+            />
+            <button onclick="changeStartFret(1)" class="px-2.5 py-2 text-zinc-300 hover:text-yellow-400 font-bold">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Herramientas Táctiles (Solo cuerdas) -->
+      <div id="stringToolsBar" class="grid grid-cols-3 gap-1.5">
+        <button id="tool-dot" onclick="setTool('dot')" class="tool-btn py-2 px-2 text-xs font-bold uppercase tracking-wider border rounded-[2px] flex items-center justify-center gap-1.5">
+          <i data-lucide="circle-dot" class="w-3.5 h-3.5"></i>
+          <span>Dedo</span>
+        </button>
+        <button id="tool-barre" onclick="setTool('barre')" class="tool-btn py-2 px-2 text-xs font-bold uppercase tracking-wider border rounded-[2px] flex items-center justify-center gap-1.5">
+          <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+          <span>Cejilla</span>
+        </button>
+        <button id="tool-openmute" onclick="setTool('openmute')" class="tool-btn py-2 px-2 text-xs font-bold uppercase tracking-wider border rounded-[2px] flex items-center justify-center gap-1.5">
+          <i data-lucide="disc" class="w-3.5 h-3.5"></i>
+          <span>O / ✕</span>
+        </button>
+      </div>
+
+      <!-- Lienzo Interactivo -->
+      <div class="bg-black border border-zinc-800 rounded-[2px] p-3 flex flex-col items-center justify-center relative">
+        <canvas id="editorCanvas" width="270" height="330" class="max-w-full h-auto cursor-pointer"></canvas>
+        <p id="editorHint" class="text-[11px] text-zinc-500 mt-2 text-center">
+          Toca un traste para colocar puntos o arrastra para trazar una cejilla.
+        </p>
+      </div>
+
+      <!-- Selector de Color -->
+      <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-[2px]">
+        <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Color de marca</span>
+        <div class="flex items-center gap-2" id="colorSwatches">
+          <button onclick="setDotColor('#facc15')" data-color="#facc15" class="w-6 h-6 bg-[#facc15] border-2 border-white rounded-[2px]"></button>
+          <button onclick="setDotColor('#ffffff')" data-color="#ffffff" class="w-6 h-6 bg-white border border-zinc-600 rounded-[2px]"></button>
+          <button onclick="setDotColor('#38bdf8')" data-color="#38bdf8" class="w-6 h-6 bg-[#38bdf8] border border-zinc-600 rounded-[2px]"></button>
+          <button onclick="setDotColor('#4ade80')" data-color="#4ade80" class="w-6 h-6 bg-[#4ade80] border border-zinc-600 rounded-[2px]"></button>
+          <button onclick="setDotColor('#fb7185')" data-color="#fb7185" class="w-6 h-6 bg-[#fb7185] border border-zinc-600 rounded-[2px]"></button>
+        </div>
+      </div>
+
+      <!-- Botones Principales del Acorde -->
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          onclick="saveCurrentChordToLibrary(true)"
+          class="py-2.5 px-3 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-700 text-xs font-bold uppercase tracking-wider rounded-[2px] flex items-center justify-center gap-1.5 transition"
+        >
+          <i data-lucide="bookmark-plus" class="w-4 h-4 text-yellow-400"></i>
+          <span>Guardar Acorde</span>
+        </button>
+        <button
+          id="addToSheetBtn"
+          onclick="addOrUpdateSheetChord()"
+          class="py-2.5 px-3 bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-extrabold uppercase tracking-wider rounded-[2px] flex items-center justify-center gap-1.5 transition"
+        >
+          <i data-lucide="plus-square" class="w-4 h-4"></i>
+          <span id="addToSheetText">Agregar a Lámina</span>
+        </button>
+      </div>
+
+      <button
+        id="cancelEditChordBtn"
+        onclick="cancelSheetChordEdit()"
+        class="hidden w-full py-1.5 text-xs font-bold uppercase text-zinc-400 hover:text-white border border-zinc-800 rounded-[2px]"
+      >
+        Cancelar edición de acorde
+      </button>
+
+      <!-- Acceso Rápido a Acordes Guardados -->
+      <div class="border-t border-zinc-800 pt-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Acordes Guardados (Clic para insertar)</span>
+          <button onclick="openChordsModal()" class="text-[11px] font-bold text-yellow-400 hover:underline">Ver todos</button>
+        </div>
+        <div id="quickChordsBar" class="flex gap-2 overflow-x-auto pb-1.5"></div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA (7 cols): 2. RASGUEO Y 3. LÁMINA / CANCIÓN -->
+    <div class="lg:col-span-7 space-y-5">
+
+      <!-- 2. CONSTRUCTOR DE RASGUEO -->
+      <section class="bg-[#121215] border border-zinc-800 rounded-[3px] p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5">
+          <h2 class="font-matcha text-lg text-white uppercase flex items-center gap-2">
+            <span class="text-yellow-400">2.</span> Patrón de Rasgueo
+          </h2>
+          <div class="flex items-center gap-2">
+            <input
+              id="strumLabelInput"
+              type="text"
+              value="Corridos Tumbados (6/8)"
+              placeholder="Compás o ritmo..."
+              class="bg-zinc-950 border border-zinc-700 focus:border-yellow-400 outline-none px-2.5 py-1 text-xs font-semibold text-zinc-200 rounded-[2px] w-44"
+            />
+            <button
+              onclick="clearStrum()"
+              class="text-xs font-semibold text-zinc-400 hover:text-red-400 px-2 py-1 border border-zinc-800 rounded-[2px]"
+            >
+              Limpiar
+            </button>
+          </div>
+        </div>
+
+        <!-- Botones de Golpes y Bajeos -->
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="addStrumToken('B1')" class="px-2.5 py-1.5 bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/70 text-emerald-300 font-mono-code text-xs font-bold rounded-[2px]">
+            B1 (Bajo 1)
+          </button>
+          <button onclick="addStrumToken('B2')" class="px-2.5 py-1.5 bg-amber-950/70 hover:bg-amber-900 border border-amber-700/70 text-amber-300 font-mono-code text-xs font-bold rounded-[2px]">
+            B2 (Bajo 2)
+          </button>
+          <button onclick="addStrumToken('↓')" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-mono-code text-sm font-bold rounded-[2px]">
+            ↓
+          </button>
+          <button onclick="addStrumToken('↑')" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-mono-code text-sm font-bold rounded-[2px]">
+            ↑
+          </button>
+          <button onclick="addStrumToken('↓>')" class="px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-yellow-400 font-mono-code text-xs font-bold rounded-[2px]">
+            ↓&gt; Acento
+          </button>
+          <button onclick="addStrumToken('✕')" class="px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-red-400 font-mono-code text-xs font-bold rounded-[2px]">
+            ✕ Apagado
+          </button>
+          <button onclick="addStrumToken('—')" class="px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-400 font-mono-code text-xs font-bold rounded-[2px]">
+            — Pausa
+          </button>
+          <button onclick="addStrumToken('|')" class="px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-500 font-mono-code text-xs font-bold rounded-[2px]">
+            | Compás
+          </button>
+        </div>
+
+        <!-- Secuencia Actual -->
+        <div id="strumSequenceContainer" class="min-h-[48px] bg-black border border-zinc-800 p-2.5 rounded-[2px] flex flex-wrap items-center gap-1.5"></div>
+
+        <!-- Ritmos Base Listos -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span class="text-[11px] font-bold uppercase text-zinc-500 mr-1">Ritmos base:</span>
+          <button onclick="applyStrumPreset('tumbados')" class="preset-pill">Corridos Tumbados 6/8</button>
+          <button onclick="applyStrumPreset('sierreno')" class="preset-pill">Sierreño 3/4</button>
+          <button onclick="applyStrumPreset('ranchera')" class="preset-pill">Ranchera 3/4</button>
+          <button onclick="applyStrumPreset('bolero')" class="preset-pill">Bolero</button>
+          <button onclick="applyStrumPreset('pop')" class="preset-pill">Ritmo 4/4</button>
+          <button onclick="applyStrumPreset('reggae')" class="preset-pill">Apagado 4/4</button>
+        </div>
+      </section>
+
+      <!-- 3. LÁMINA Y EXPORTACIÓN PNG -->
+      <section class="bg-[#121215] border border-zinc-800 rounded-[3px] p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5">
+          <h2 class="font-matcha text-lg text-white uppercase flex items-center gap-2">
+            <span class="text-yellow-400">3.</span> Lámina de Canción
+          </h2>
+
+          <div class="flex items-center gap-2">
+            <label class="text-[11px] font-bold uppercase text-zinc-400">Columnas:</label>
+            <select
+              id="columnsSelect"
+              onchange="renderSheetPreview()"
+              class="bg-zinc-950 border border-zinc-700 text-white text-xs font-bold px-2 py-1 rounded-[2px] outline-none"
+            >
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+            </select>
+
+            <button
+              onclick="clearSheet()"
+              class="text-xs font-semibold text-zinc-400 hover:text-red-400 px-2 py-1 border border-zinc-800 rounded-[2px]"
+            >
+              Vaciar
+            </button>
+          </div>
+        </div>
+
+        <!-- Título de la Canción -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div class="sm:col-span-8">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Título de la Canción</label>
+            <input
+              id="songTitleInput"
+              type="text"
+              placeholder="Escribe el nombre de la canción..."
+              oninput="renderSheetPreview()"
+              class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 outline-none px-3 py-2 font-matcha text-lg text-white rounded-[2px]"
+            />
+          </div>
+          <div class="sm:col-span-4 flex gap-2">
+            <button
+              onclick="saveCurrentSong()"
+              class="w-full py-2.5 px-3 bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 text-xs font-bold uppercase tracking-wider rounded-[2px] flex items-center justify-center gap-1.5"
+            >
+              <i data-lucide="save" class="w-4 h-4 text-yellow-400"></i>
+              <span id="saveSongBtnText">Guardar Canción</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista Previa de la Lámina (Centrada por fila) -->
+        <div class="bg-black border border-zinc-800 rounded-[2px] p-4 sm:p-6">
+          <div id="sheetPreviewHeader" class="text-center mb-4">
+            <h3 id="previewSongTitle" class="font-matcha text-2xl sm:text-3xl text-white uppercase tracking-wide"></h3>
+            <div id="previewStrumBox" class="mt-2 inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 bg-zinc-950 border border-zinc-800 rounded-[2px]"></div>
+          </div>
+
+          <div id="sheetGridContainer" class="space-y-4"></div>
+
+          <div class="mt-6 pt-3 border-t border-zinc-900 flex items-center justify-center gap-2 text-zinc-400">
+            <span class="text-xs font-bold uppercase tracking-widest">ESTUDIO MONGUI</span>
+            <span class="text-zinc-600">|</span>
+            <span class="text-sm font-extrabold text-yellow-400">@ronits.ss</span>
+          </div>
+        </div>
+
+        <!-- Botón de Descarga PNG -->
+        <button
+          onclick="downloadSheetPNG()"
+          class="w-full py-3 px-4 bg-yellow-400 hover:bg-yellow-300 text-black font-matcha text-base uppercase tracking-wider rounded-[2px] flex items-center justify-center gap-2 transition"
+        >
+          <i data-lucide="image-down" class="w-5 h-5"></i>
+          <span>Descargar Lámina en PNG (@ronits.ss)</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <!-- PIE DE PÁGINA CON CRÉDITOS DESTACADOS -->
+  <footer class="border-t border-zinc-800 bg-[#0d0d10] py-4 px-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div class="flex items-center gap-2">
+        <span class="font-matcha text-base text-white uppercase">MONGUI</span>
+        <span class="text-xs text-zinc-500">— Generador de Acordes y Rasgueos</span>
+      </div>
+      <a
+        href="https://instagram.com/ronits.ss"
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-yellow-400 hover:text-yellow-300"
+      >
+        <i data-lucide="instagram" class="w-4 h-4"></i>
+        <span>Creado por @ronits.ss</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- MODAL: MIS ACORDES GUARDADOS -->
+  <div id="chordsModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="bg-[#121215] border border-zinc-700 rounded-[3px] w-full max-w-4xl max-h-[88vh] flex flex-col">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="font-matcha text-xl text-white uppercase">Mis Acordes Guardados</h3>
+        <button onclick="closeChordsModal()" class="p-1.5 text-zinc-400 hover:text-white border border-zinc-800 rounded-[2px]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-zinc-800 flex flex-wrap gap-2 items-center justify-between">
+        <input
+          id="chordSearchInput"
+          type="text"
+          placeholder="Buscar acorde (ej. F#m7, Am, Do)..."
+          oninput="renderChordsModalGrid()"
+          class="bg-zinc-950 border border-zinc-700 focus:border-yellow-400 outline-none px-3 py-1.5 text-xs text-white rounded-[2px] w-full sm:w-64"
+        />
+        <div class="flex gap-1.5 text-xs font-bold">
+          <button onclick="setChordFilter('all')" id="filter-all" class="filter-chip px-2.5 py-1 border rounded-[2px]">Todos</button>
+          <button onclick="setChordFilter('guitar')" id="filter-guitar" class="filter-chip px-2.5 py-1 border rounded-[2px]">Guitarra</button>
+          <button onclick="setChordFilter('ukulele')" id="filter-ukulele" class="filter-chip px-2.5 py-1 border rounded-[2px]">Ukelele</button>
+          <button onclick="setChordFilter('flute')" id="filter-flute" class="filter-chip px-2.5 py-1 border rounded-[2px]">Flauta</button>
+        </div>
+      </div>
+
+      <div id="chordsModalGrid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MIS CANCIONES GUARDADAS -->
+  <div id="songsModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="bg-[#121215] border border-zinc-700 rounded-[3px] w-full max-w-3xl max-h-[85vh] flex flex-col">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="font-matcha text-xl text-white uppercase">Mis Canciones Guardadas</h3>
+        <button onclick="closeSongsModal()" class="p-1.5 text-zinc-400 hover:text-white border border-zinc-800 rounded-[2px]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-zinc-800">
+        <input
+          id="songSearchInput"
+          type="text"
+          placeholder="Buscar canción guardada..."
+          oninput="renderSongsModalList()"
+          class="bg-zinc-950 border border-zinc-700 focus:border-yellow-400 outline-none px-3 py-1.5 text-xs text-white rounded-[2px] w-full"
+        />
+      </div>
+
+      <div id="songsModalList" class="p-4 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-yellow-400 text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-[2px] shadow-lg"></div>
+
+  <!-- Lógica de la aplicación -->
+  <script src="app.js"></script>
+</body>
+</html>
