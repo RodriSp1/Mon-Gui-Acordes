@@ -1082,7 +1082,7 @@ function downloadSheetPNG() {
 }
 
 /* ==========================================================================
-   10. RESPALDO E IMPORTACIÓN EN JSON
+   10. RESPALDO E IMPORTACIÓN EN JSONs
    ========================================================================== */
 function exportBackupJSON() {
   const payload = {
