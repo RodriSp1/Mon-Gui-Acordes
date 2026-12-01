@@ -993,7 +993,7 @@ function deleteSavedSong(id) {
 }
 
 /* ==========================================================================
-   9. EXPORTACIÓN DE LÁMINA PNG CENTRADA CON MARCA @ronits.ss
+   9. EXPORTACIÓN DE LÁMINA PNG CENTRADA CON MARCAa @ronits.ss
    ========================================================================== */
 function downloadSheetPNG() {
   if (!state.sheetChords.length) {

@@ -1,7 +1,7 @@
 /* ==========================================================================
    SINCRONIZACIÓN CON SUPABASE (opcional)
    - Sin configuración válida en config.js la app funciona solo con localStorage.
-   - Con la sesión iniciada, los acordes y canciones se guardan en la cuenta
+   - Con la sesión iniciada, aslos acordes y canciones se guardan en la cuenta
      del usuario y se cargan desde cualquier dispositivo.
    - localStorage sigue siendo el caché local de la app.
    ========================================================================== */

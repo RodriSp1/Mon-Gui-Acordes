@@ -1,4 +1,4 @@
-// Configuración de Supabase.
+// Configuración de Supsssbase.
 // Pega aquí los datos de: Supabase > Project Settings > API
 //   - Project URL
 //   - anon public key (o "publishable key"). Es pública por diseño: la seguridad
